@@ -1,0 +1,52 @@
+package config
+
+import (
+	"os"
+	"strconv"
+)
+
+type Configuracao struct {
+	AWSEndpoint        string
+	AWSRegion          string
+	AWSAccessKeyID     string
+	AWSSecretAccessKey string
+	RawEventsQueue     string
+	ProcessedEventsQueue string
+	ProcessorID        string
+	WorkerCount        int
+	VisibilityTimeout  int32
+	WaitTimeSeconds    int32
+	MaxMessages        int32
+}
+
+func Carregar() Configuracao {
+	return Configuracao{
+		AWSEndpoint:          obterEnv("AWS_ENDPOINT_URL", "http://localstack:4566"),
+		AWSRegion:            obterEnv("AWS_REGION", "us-east-1"),
+		AWSAccessKeyID:       obterEnv("AWS_ACCESS_KEY_ID", "test"),
+		AWSSecretAccessKey:   obterEnv("AWS_SECRET_ACCESS_KEY", "test"),
+		RawEventsQueue:       obterEnv("RAW_EVENTS_QUEUE", "raw-events"),
+		ProcessedEventsQueue: obterEnv("PROCESSED_EVENTS_QUEUE", "processed-events"),
+		ProcessorID:          obterEnv("PROCESSOR_ID", "processor-1"),
+		WorkerCount:          obterEnvInt("WORKER_COUNT", 5),
+		VisibilityTimeout:    int32(obterEnvInt("VISIBILITY_TIMEOUT", 30)),
+		WaitTimeSeconds:      int32(obterEnvInt("WAIT_TIME_SECONDS", 20)),
+		MaxMessages:          int32(obterEnvInt("MAX_MESSAGES", 10)),
+	}
+}
+
+func obterEnv(key, fallback string) string {
+	if v := os.Getenv(key); v != "" {
+		return v
+	}
+	return fallback
+}
+
+func obterEnvInt(key string, fallback int) int {
+	if v := os.Getenv(key); v != "" {
+		if i, err := strconv.Atoi(v); err == nil {
+			return i
+		}
+	}
+	return fallback
+}
